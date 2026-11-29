@@ -262,6 +262,45 @@ test("available instructions or an approved video keep exercise guidance accessi
     await act(async () => row.props.onPress()); assert.equal(opened, "lat_pulldown"); await act(async () => tree.unmount());
   }
 });
+for (const [equipmentId, exerciseId, name] of [
+  ["lat_pulldown_cable", "lat_pulldown", "Lat Pulldown"],
+  ["row_cable", "seated_row", "Seated Cable Row"],
+  ["leg_extension_machine", "leg_extension", "Leg Extension"],
+]) {
+  test(`${name}: confirm machine, open published instructions and pass the approved video to the player`, async () => {
+    const machine = { id: equipmentId, name: `${name} station` };
+    const candidates = fixture("scan_candidates"); candidates.candidates[0].equipment = machine;
+    const options = fixture("exercise_options"); options.equipment = machine;
+    options.items = [{ ...options.items[0], exercise_id: exerciseId, name, required_equipment: [machine], guidance_available: true, approved_video_available: true }];
+    const guide = { ...fixture("guidance_unavailable"), exercise_id: exerciseId, name,
+      instructions: { status: "published", content_version: `synthetic-${exerciseId}`, content: { steps: [`Synthetic test-only step for ${exerciseId}.`], cues: ["Synthetic cue."], mistakes: ["Synthetic mistake."], benefits: "Synthetic benefit.", beginner_guidance: "Synthetic introduction." } },
+      video: { status: "approved", asset_id: `synthetic-${exerciseId}`, url: `https://media.test/${exerciseId}.mp4`, mime_type: "video/mp4", poster_url: null } };
+    const requests = [];
+    const { h, close } = await mountScanner({ services: {
+      identifyEquipment: async () => candidates,
+      getEquipmentExercises: async (_token, id) => { requests.push(["options", id]); return options; },
+      getScanGuidance: async (_token, id) => { requests.push(["guidance", id]); return guide; },
+    } });
+    await act(async () => h.state.pick("library")); await act(async () => h.state.identify());
+    assert.equal(h.state.selection, null); assert.deepEqual(requests, []);
+    await act(async () => h.state.setSelection(machine)); await act(async () => h.state.confirm());
+    assert.deepEqual(requests, [["options", equipmentId]]);
+    const { ScanEquipmentScreen } = guidanceHarness(h.state); let tree;
+    await act(async () => { tree = create(React.createElement(ScanEquipmentScreen)); });
+    await act(async () => tree.root.findByProps({ testID: `scan-exercise-${exerciseId}` }).props.onPress());
+    assert.equal(h.state.stage, "guidance"); assert.equal(h.state.guidance.exercise_id, exerciseId);
+    assert.deepEqual(requests, [["options", equipmentId], ["guidance", exerciseId]]);
+    await act(async () => tree.unmount());
+    const { ScanSafeGuidance, colors } = guidanceHarness();
+    await act(async () => { tree = create(React.createElement(ScanSafeGuidance, { guidance: h.state.guidance, colors })); });
+    assert.match(JSON.stringify(tree.toJSON()), new RegExp(`Synthetic test-only step for ${exerciseId}`));
+    const video = tree.root.findByType("ApprovedMedia"); assert.equal(video.props.exerciseName, name);
+    assert.equal(video.props.media.url, guide.video.url); assert.equal(video.props.media.id, guide.video.asset_id);
+    assert.equal(tree.root.findAllByProps({ testID: "scan-guide-coming-soon" }).length, 0);
+    await act(async () => tree.unmount()); await act(async () => h.state.back());
+    assert.equal(h.state.stage, "exercises"); assert.equal(h.state.machine.id, equipmentId); await close();
+  });
+}
 test("withdrawn guidance exposes working return and manual-search actions", async () => {
   let back = 0; let manual = 0;
   const state = { stage: "guidance", guidance: fixture("guidance_unavailable"), busy: false, picking: false, back() { back++; }, manual() { manual++; }, cancelRequest() {} };

@@ -4,6 +4,8 @@ The Explore equipment entry opens a separate discovery screen. Manual equipment 
 
 ## Native flow
 
+The focused three-machine content handoff is in the paired backend's `docs/equipment-scanning-three-machine-handoff.md`, with a combined readable draft packet at `docs/catalog-review/scanner-pilot.html`. On November 29, 2026, the mounted scanner suite passed 45 tests, including machine confirmation → the correct exercise → published-text rendering → the correct approved-media descriptor for Lat Pulldown, Seated Cable Row and Leg Extension. These cases use synthetic services/content/video descriptors, not actual footage playback, genuine approvals or a real recognition benchmark. Existing coming-soon behavior remains until reviewed content is published; no fixture content was added to the user's preview.
+
 Take or choose exactly one still photo, review its normalized preview, and explicitly press Identify equipment. The client preserves aspect ratio, never upscales, resizes the long edge to at most 1024 pixels, and freshly encodes JPEG at 0.8 quality. Camera/microphone configuration is explicit: camera permission explains equipment identification; microphone stays disabled. This requires a new native build, not only a Metro reload.
 
 The pending action admits one request in the client. A generated submission key is stable for that photo attempt. Timeout, ambiguous external outcome or the server’s account-wide in-progress response offers Check result using the owned attempt key and a read-only GET. There is no automatic POST/provider retry. Retake requires another explicit user action; server admission, duplicate-content receipts, quota, budget and rollout checks remain authoritative. Cancelling a local request does not promise provider cancellation.
