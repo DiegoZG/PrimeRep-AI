@@ -4,9 +4,10 @@ import { useEvent } from "expo";
 import { Image } from "expo-image";
 import { useVideoPlayer, VideoView } from "expo-video";
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, AppState, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, AppState, Keyboard, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Colors, Fonts } from "@/constants/theme";
 import type { ExerciseVideo } from "@/interfaces/exercises/types";
+import { ExerciseVideoViewer, focusVideoControl } from "./ExerciseVideoViewer";
 
 interface ExerciseMediaProps {
   imageUrl?: string;
@@ -16,6 +17,8 @@ interface ExerciseMediaProps {
   colors: typeof Colors.light;
   height?: number;
   active?: boolean;
+  presentation?: "inline" | "fullscreen";
+  howTo?: string;
 }
 
 export function isPlayableExerciseVideo(url?: string, mimeType?: string) {
@@ -51,18 +54,22 @@ function InlineVideo({ url, active, onRetry }: { url: string; active: boolean; o
   </View>;
 }
 
-function MediaContent({ imageUrl, demoVideoUrl, media, exerciseName, colors, height = 220, active = true }: ExerciseMediaProps) {
+function MediaContent({ imageUrl, demoVideoUrl, media, exerciseName, colors, height = 220, active = true, presentation = "inline", howTo }: ExerciseMediaProps) {
   const focused = useIsFocused();
   const [started, setStarted] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
   const [openError, setOpenError] = useState(false);
   const [opening, setOpening] = useState(false);
+  const triggerRef = useRef<View>(null);
   const url = media?.url ?? demoVideoUrl;
   const playable = Boolean(media?.url) || isPlayableExerciseVideo(url);
   const poster = media?.poster_url ?? imageUrl;
+  useEffect(() => {
+    if (presentation === "fullscreen" && (!active || !focused)) setStarted(false);
+  }, [active, focused, presentation]);
   async function play() {
-    if (playable) { setStarted(true); return; }
+    if (playable) { if (presentation === "fullscreen") Keyboard.dismiss(); setStarted(true); return; }
     if (!url) return;
     setOpening(true);
     setOpenError(false);
@@ -72,17 +79,19 @@ function MediaContent({ imageUrl, demoVideoUrl, media, exerciseName, colors, hei
     } catch { setOpenError(true); }
     finally { setOpening(false); }
   }
-  return <View testID="exercise-media" style={[styles.container, { height, backgroundColor: colors.inputBackground }]}>
-    {started && playable && url ? <InlineVideo key={attempt} url={url} active={active && focused} onRetry={() => setAttempt((value) => value + 1)} /> : <>
+  return <><View testID="exercise-media" style={[styles.container, { height, backgroundColor: colors.inputBackground }]}>
+    {started && presentation === "inline" && playable && url ? <InlineVideo key={attempt} url={url} active={active && focused} onRetry={() => setAttempt((value) => value + 1)} /> : <>
       {poster && !imageFailed ? <Image source={{ uri: poster }} style={styles.fill} contentFit="contain" onError={() => setImageFailed(true)} accessibilityLabel={`${exerciseName} exercise image`} /> : <View style={styles.unavailable}><Ionicons name={url ? "play-circle-outline" : "videocam-off-outline"} size={36} color={colors.placeholder} /><Text style={[styles.title, { color: colors.text }]}>{url ? "Exercise demonstration" : "Demo unavailable"}</Text>{!url ? <Text style={[styles.caption, { color: colors.placeholder }]}>Follow the written instructions below.</Text> : null}</View>}
-      {url ? <View style={styles.controls}><Pressable testID="exercise-watch-demo" accessibilityRole="button" accessibilityLabel={`Watch ${exerciseName} demo video`} accessibilityState={{ disabled: opening, busy: opening }} disabled={opening} onPress={() => void play()} style={[styles.action, { backgroundColor: colors.primaryButton }]}>{opening ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="play" size={20} color="#FFFFFF" />}<Text style={styles.lightText}>{playable ? "Play demo" : "Open demo"}</Text></Pressable>{openError ? <Text testID="exercise-video-error" accessibilityRole="alert" style={[styles.caption, { color: colors.text, backgroundColor: colors.background }]}>The video couldn’t open. Tap Open demo to retry.</Text> : null}</View> : null}
+      {url ? <View style={styles.controls}><Pressable ref={triggerRef} testID="exercise-watch-demo" accessibilityRole="button" accessibilityLabel={`Watch ${exerciseName} demo video`} accessibilityState={{ disabled: opening, busy: opening }} disabled={opening} onPress={() => void play()} style={[styles.action, { backgroundColor: colors.primaryButton }]}>{opening ? <ActivityIndicator color="#FFFFFF" /> : <Ionicons name="play" size={20} color="#FFFFFF" />}<Text style={styles.lightText}>{playable ? "Play demo" : "Open demo"}</Text></Pressable>{openError ? <Text testID="exercise-video-error" accessibilityRole="alert" style={[styles.caption, { color: colors.text, backgroundColor: colors.background }]}>The video couldn’t open. Tap Open demo to retry.</Text> : null}</View> : null}
     </>}
     {!started ? <Text testID="exercise-demo-status" accessibilityLabel={url ? `Video demonstration available for ${exerciseName}` : `Video demonstration unavailable for ${exerciseName}`} style={styles.demoStatus}>{url ? "Video available" : "Demo unavailable"}</Text> : null}
-  </View>;
+  </View>{presentation === "fullscreen" && playable && url ? <ExerciseVideoViewer visible={started && active && focused}
+    url={url} poster={poster} exerciseName={exerciseName} howTo={howTo} onClose={() => setStarted(false)}
+    onDismiss={() => { if (active && focused) focusVideoControl(triggerRef.current); }} /> : null}</>;
 }
 
 export function ExerciseMedia(props: ExerciseMediaProps) {
-  return <MediaContent key={`${props.media?.url ?? props.demoVideoUrl}:${props.imageUrl}`} {...props} />;
+  return <MediaContent key={`${props.exerciseName}:${props.media?.url ?? props.demoVideoUrl}:${props.imageUrl}`} {...props} />;
 }
 
 const styles = StyleSheet.create({

@@ -287,6 +287,9 @@ export default function ExerciseDetailScreen() {
           <View testID="exercise-detail-content">
           {/* Exercise media — real footage, else labelled placeholder */}
           <ExerciseMedia
+            key={exercise.id}
+            presentation="fullscreen"
+            howTo={exercise.howTo}
             imageUrl={exercise.imageUrl}
             demoVideoUrl={exercise.demoVideoUrl}
             media={exercise.media}

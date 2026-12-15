@@ -13,6 +13,7 @@ import ts from "typescript";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const base = "3036d5dbbb2111684a14f964f5c822eb891a2578";
+const integrationBase = "3db343f";
 function load(relative, mocks, source) {
   const filename = path.join(root, relative);
   const module = { exports: {} };
@@ -79,6 +80,8 @@ test("behavior: real detail route preserves content, approved media props and qu
   assert.deepEqual(plain(props.media), media);
   assert.equal(props.exerciseName, "Barbell Squat");
   assert.equal(props.demoVideoUrl, "https://example.com/demo");
+  assert.equal(props.presentation, "fullscreen");
+  assert.equal(props.howTo, "Keep the movement controlled.");
   assert.deepEqual(plain(view.tree.root.findByType("ExerciseAskThread").props), plain({ exerciseId: "squat", token: "A", isLoggedIn: true, colors: view.colors, detailPresentation: true }));
   for (const label of ["Target Muscles", "Equipment", "Form cues", "New to this?", "How to perform", "Why this exercise", "Common mistakes", "Ask about this exercise"]) assert.ok(text(view.tree, label));
   const howTo = view.tree.root.findAllByType("Pressable").find((node) => textOf(node) === "How to perform");
@@ -219,7 +222,7 @@ test("scope: fetch, equipment, favorite and archive controller bytes and shared 
   const original = execFileSync("git", ["show", `${base}:${route}`], { cwd: root, encoding: "utf8" });
   const controller = (source) => source.slice(source.indexOf("  const { token, isLoggedIn, user }"), source.indexOf("\n  return (\n    <SafeAreaView"));
   assert.equal(controller(current), controller(original));
-  for (const file of ["components/exercises/ExerciseMedia.tsx", "services/exerciseService.ts", "utils/exerciseTracking.ts", "constants/theme.ts", "package.json", "package-lock.json", "components/workout/WorkoutText.tsx", "components/workout/ExerciseInfoSheet.tsx"]) assert.equal(readFileSync(path.join(root, file), "utf8"), execFileSync("git", ["show", `${base}:${file}`], { cwd: root, encoding: "utf8" }), file);
+  for (const file of ["services/exerciseService.ts", "utils/exerciseTracking.ts", "constants/theme.ts", "package.json", "package-lock.json", "components/workout/WorkoutText.tsx", "components/workout/ExerciseInfoSheet.tsx"]) assert.equal(readFileSync(path.join(root, file), "utf8"), execFileSync("git", ["show", `${integrationBase}:${file}`], { cwd: root, encoding: "utf8" }), file);
 });
 
 class HttpError extends Error { constructor(status) { super("test error"); this.status = status; } }
@@ -500,7 +503,7 @@ test("scope: Q&A controller, friendly errors and shared caller contracts remain 
   for (const file of execFileSync("rg", ["-l", "ContentSection|ExerciseAskThread", "app", "components"], { cwd: root, encoding: "utf8" }).trim().split("\n")) {
     if (["app/exercises/[id].tsx", "components/exercises/ContentSection.tsx", "components/exercises/ExerciseAskThread.tsx"].includes(file)) continue;
     const current = readFileSync(path.join(root, file), "utf8");
-    const prior = execFileSync("git", ["show", `${base}:${file}`], { cwd: root, encoding: "utf8" });
+    const prior = execFileSync("git", ["show", `${integrationBase}:${file}`], { cwd: root, encoding: "utf8" });
     if (file === "app/workouts/[workoutDayId].tsx") {
       const contract = (input) => {
         const parsed = ts.createSourceFile(file, input, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);

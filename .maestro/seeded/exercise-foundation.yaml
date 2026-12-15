@@ -73,5 +73,11 @@ env:
     timeout: 25000
 - assertNotVisible:
     id: exercise-video-error
-- takeScreenshot: exercise-foundation-inline-player
+- takeScreenshot: exercise-foundation-fullscreen-player
+- tapOn:
+    id: exercise-video-close
+- extendedWaitUntil:
+    notVisible:
+      id: exercise-video-viewer
+    timeout: 10000
 - tapOn: "Back from exercise"
