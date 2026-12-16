@@ -97,6 +97,9 @@ function VideoSession({ url, poster, exerciseName, howTo, onClose, muted, speed,
   const canPlayRef = useRef(canPlay);
   canPlayRef.current = canPlay;
   const position = seekPosition ?? (Number.isFinite(currentTime) ? currentTime : 0);
+  // Fabric's native accessibility range expects integers, unlike video timestamps.
+  const accessibleDuration = Platform.OS === "web" ? duration : Math.ceil(duration);
+  const accessiblePosition = Platform.OS === "web" ? Math.min(position, duration) : Math.floor(Math.min(position, duration));
 
   useEffect(() => { if (!seeking.current && time) setSeekPosition(null); }, [time]);
 
@@ -239,8 +242,8 @@ function VideoSession({ url, poster, exerciseName, howTo, onClose, muted, speed,
           </View>
           <GestureDetector gesture={seekGesture}>
             <View testID="exercise-video-seek" style={styles.seekTarget} accessible={!instructionsOpen} accessibilityRole="adjustable"
-              accessibilityLabel="Video position" accessibilityValue={{ min: 0, max: duration, now: Math.min(position, duration), text: `${formatTime(position)} of ${formatTime(duration)}` }}
-              aria-valuemin={0} aria-valuemax={duration} aria-valuenow={Math.min(position, duration)} aria-valuetext={`${formatTime(position)} of ${formatTime(duration)}`}
+              accessibilityLabel="Video position" accessibilityValue={{ min: 0, max: accessibleDuration, now: accessiblePosition, text: `${formatTime(position)} of ${formatTime(duration)}` }}
+              aria-valuemin={0} aria-valuemax={accessibleDuration} aria-valuenow={accessiblePosition} aria-valuetext={`${formatTime(position)} of ${formatTime(duration)}`}
               aria-disabled={!canPlay || !duration}
               accessibilityState={{ disabled: !canPlay || !duration }} tabIndex={instructionsOpen || !canPlay || !duration ? -1 : 0}
               accessibilityActions={[{ name: "increment", label: "Forward five seconds" }, { name: "decrement", label: "Back five seconds" }]}

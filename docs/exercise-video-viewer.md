@@ -19,7 +19,7 @@ npm run test:audit-ui-actions
 git diff --check
 ```
 
-The focused suite passes 47 tests. It covers the real components with player/native boundaries mocked: one-player ownership, preferences, instructions, loading/error/timeout/retry, background/blur, source reset, seeking and displayed position, accessible values, external links, and default inline behavior. The web Modal mock includes its actual keyup Escape contract to guard against dismissing both layers with one key press.
+The focused suite passes 48 tests. It covers the real components with player/native boundaries mocked: one-player ownership, preferences, instructions, loading/error/timeout/retry, background/blur, source reset, seeking and displayed position, accessible values (including fractional native timestamps), external links, and default inline behavior. The web Modal mock includes its actual keyup Escape contract to guard against dismissing both layers with one key press.
 
 The previous detail suite had two historical byte-comparison failures on the implementation base, before this feature. Shared-caller and untouched-file comparisons now use base `3db343f`; original historical rendering/controller comparisons remain. Media byte-freezing is replaced by default-inline and opt-in viewer behavior tests.
 
@@ -39,13 +39,26 @@ These are browser screenshots, not native screenshots:
 
 Additional captures: [square](screenshots/exercise-video-fullscreen/web-square-paused.jpg), [error](screenshots/exercise-video-fullscreen/web-error.jpg), [tablet width](screenshots/exercise-video-fullscreen/web-tablet-paused.jpg).
 
-## Native release checks still required
+## iOS simulator evidence
 
-The booted iPhone simulator does not have Expo Go available for this isolated preview. No native playback, physical-iPhone, Android, VoiceOver/TalkBack or maximum-native-text pass is claimed. Before release, run the updated seeded exercise-foundation flow against a disposable fixture and the current development build, then verify:
+Tested on an iPhone 16e simulator running iOS 18.5 with Expo Go SDK 54 and Maestro 2.4.0. The isolated preview mounts the real `ExerciseMedia` and `ExerciseVideoViewer` components with the same technical clips used for browser verification. This tests the native player and overlays; it does not claim a signed-in exercise-detail navigation pass or validate exercise technique.
 
-- Full-frame native video rendering, overlay touches, Close during loading/error, replay, speed, mute and seeking.
-- Instructions, hardware Back/accessibility escape, focus entry/restoration, notch/home-indicator clearance and large text on small screens.
-- Background/foreground, repeated opening/closing, source changes, and no audio after dismissal.
-- Returning to detail preserves its scroll/Q&A draft; the workout information sheet remains inline.
+The first simulator run exposed a Fabric crash when fractional playback timestamps reached the native accessibility range (`Loss of precision during arithmetic conversion`). Native range values now use integers while playback and web ARIA values retain their precision. A regression covers fractional duration/current time on both native platforms; the fixed iOS player runs and advances normally.
 
-No backend, API, database, permission or dependency changes are required. Merge through the normal frontend release process after the outstanding native checks.
+Native checks passed for playback progress, pause/play, mute and speed control state, replay, instructions and their paused return, closing/reopening with default mute/speed, paused touch seeking to 0:03, and returning from the background without automatically resuming. Portrait, landscape and square clips render completely with the controls clear of the notch and home indicator at default text size. A missing source shows the error state, retry returns safely to the same error, and Close remains usable.
+
+| Native player | Native instructions | Native landscape |
+| --- | --- | --- |
+| ![iPhone paused portrait fixture](screenshots/exercise-video-fullscreen/ios-portrait-paused.png) | ![iPhone instructions panel](screenshots/exercise-video-fullscreen/ios-instructions.png) | ![iPhone complete landscape fixture](screenshots/exercise-video-fullscreen/ios-landscape-paused.png) |
+
+Additional native captures: [paused touch seek](screenshots/exercise-video-fullscreen/ios-seek-paused.png), [foreground remains paused](screenshots/exercise-video-fullscreen/ios-foreground-paused.png), [square](screenshots/exercise-video-fullscreen/ios-square-paused.png), [missing source](screenshots/exercise-video-fullscreen/ios-error.png).
+
+## Remaining release checks
+
+Before release, run the updated seeded exercise-foundation flow against a disposable fixture and the current development build. Physical iPhone and Android playback, VoiceOver/TalkBack, native focus entry/restoration and maximum native text size still need verification. The isolated simulator pass did not use the application API or modify account/workout data.
+
+- Verify hardware Back/accessibility escape and large text on small screens.
+- Verify no audible output after dismissal on physical devices.
+- Verify returning to signed-in detail preserves its scroll/Q&A draft and the workout information sheet remains inline.
+
+No backend, API, database, permission or dependency changes are required. Ship through the normal frontend release process after the remaining release checks.

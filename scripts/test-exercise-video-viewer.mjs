@@ -240,3 +240,19 @@ test("no-video and external links retain their existing behavior", async () => {
   const external = await harness({ props: { media: null, demoVideoUrl: "https://example.com/watch" } });
   await external.open(); assert.equal(external.players.length, 0); assert.equal(host(external.tree, "exercise-video-viewer"), undefined); await external.unmount();
 });
+
+test("native accessibility ranges round fractional timestamps without rounding playback", async () => {
+  for (const platform of ["ios", "android"]) {
+    const h = await harness({ platform, duration: 12.581 }); await h.open();
+    await h.emit("timeUpdate", { currentTime: 0.250048631 });
+    const slider = host(h.tree, "exercise-video-seek");
+    assert.equal(slider.props.accessibilityValue.max, 13);
+    assert.equal(slider.props.accessibilityValue.now, 0);
+    assert.equal(slider.props["aria-valuemax"], 13);
+    assert.equal(slider.props["aria-valuenow"], 0);
+    assert.equal(h.players[0].currentTime, 0.250048631);
+    await h.emit("timeUpdate", { currentTime: 7.913 });
+    assert.equal(host(h.tree, "exercise-video-seek").props.accessibilityValue.now, 7);
+    await h.unmount();
+  }
+});
