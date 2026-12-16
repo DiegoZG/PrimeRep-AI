@@ -194,6 +194,7 @@ test("inline media starts on tap, contains the frame, pauses on background/blur 
   const AppState = { currentState: "active", addEventListener: (_event, callback) => { listener = callback; return { remove: () => { listener = null; } }; } };
   const colors = { inputBackground: "#fff", text: "#000", placeholder: "#666", primaryButton: "purple", background: "#fff" };
   const { ExerciseMedia } = load("components/exercises/ExerciseMedia.tsx", {
+    "./ExerciseVideoViewer": { ExerciseVideoViewer: "ExerciseVideoViewer", focusVideoControl() {} },
     "@expo/vector-icons": { Ionicons: "Icon" },
     "@react-navigation/native": { useIsFocused: () => focused },
     expo: { useEvent: () => ({ status }) },
