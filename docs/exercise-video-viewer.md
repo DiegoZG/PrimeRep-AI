@@ -53,9 +53,19 @@ Native checks passed for playback progress, pause/play, mute and speed control s
 
 Additional native captures: [paused touch seek](screenshots/exercise-video-fullscreen/ios-seek-paused.png), [foreground remains paused](screenshots/exercise-video-fullscreen/ios-foreground-paused.png), [square](screenshots/exercise-video-fullscreen/ios-square-paused.png), [missing source](screenshots/exercise-video-fullscreen/ios-error.png).
 
+## Full native app navigation
+
+Verified the actual app on a separate iPhone 16e / iOS 18.5 simulator named `PrimeRep Video Detail QA`, using the installed PrimeRep development build and this feature branch's Metro bundle. An isolated API and disposable copy of the fixture database supplied the test account and `Foundation Fixture 201`; the normal application database was not migrated or modified.
+
+Signed in and navigated through Explore search to the actual exercise-detail route. From that screen, Maestro verified Play demo opens the full-screen viewer, time advances, pause works, the exercise name remains visible, instructions use the exercise's content, closing instructions keeps playback paused, and Close returns to the same exercise detail with the viewer dismissed. The video is still a synthetic technical clip, not an exercise demonstration. The initial search automation needed adjustment because Maestro's generic iOS keyboard dismissal tapped a program card; the detail-to-viewer assertions then passed in full.
+
+| Actual exercise detail | Viewer opened from detail | Returned to detail |
+| --- | --- | --- |
+| ![Native exercise detail](screenshots/exercise-video-fullscreen/ios-app-exercise-detail.png) | ![Native viewer from exercise detail](screenshots/exercise-video-fullscreen/ios-app-exercise-player.png) | ![Native return to detail](screenshots/exercise-video-fullscreen/ios-app-exercise-returned.png) |
+
 ## Remaining release checks
 
-Before release, run the updated seeded exercise-foundation flow against a disposable fixture and the current development build. Physical iPhone and Android playback, VoiceOver/TalkBack, native focus entry/restoration and maximum native text size still need verification. The isolated simulator pass did not use the application API or modify account/workout data.
+Before release, run the full seeded catalog-pagination flow and complete the remaining device checks. Physical iPhone and Android playback, VoiceOver/TalkBack, native focus entry/restoration and maximum native text size still need verification. The component preview did not use the application API; the full-app pass used only the disposable fixture API/database.
 
 - Verify hardware Back/accessibility escape and large text on small screens.
 - Verify no audible output after dismissal on physical devices.
