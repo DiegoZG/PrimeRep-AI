@@ -65,7 +65,7 @@ env:
 - assertVisible:
     id: "exercise-equipment-names"
 - assertVisible:
-    id: "exercise-demo-status"
+    id: "exercise-media"
 
 - takeScreenshot: 02-exercise-detail
 

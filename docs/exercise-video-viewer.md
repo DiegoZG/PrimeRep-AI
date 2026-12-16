@@ -1,6 +1,8 @@
 # Full-screen exercise demonstrations
 
-Exercise detail opts into a full-screen, video-first player when Play demo is tapped. The detail page stays mounted, preserving its scroll position and unsent question draft. Workout exercise information retains its existing inline player.
+Exercise detail opts into a full-screen, video-first player when Watch demo is tapped. The exercise name comes first, with one compact Watch demo action alongside the type badge. The old 220-point preview, decorative play icon and availability badge are removed from detail. The action has a 48-point minimum touch target and the metadata row wraps when space is limited. Unavailable videos use a quiet text label; external links retain Open demo and retry behavior.
+
+The detail page stays mounted, preserving its scroll position and unsent question draft. Workout exercise information retains its existing inline player.
 
 The viewer preserves the complete source frame on black, with safe-area-aware Close, mute, half/normal speed, replay, How to perform, play/pause and seeking controls. Videos start muted at normal speed and loop. Instructions use the existing mapped `howTo` content, pause playback, and leave it paused on dismissal. Empty instructions omit the action. Android Back and web Escape dismiss instructions before closing the viewer.
 
@@ -57,15 +59,17 @@ Additional native captures: [paused touch seek](screenshots/exercise-video-fulls
 
 Verified the actual app on a separate iPhone 16e / iOS 18.5 simulator named `PrimeRep Video Detail QA`, using the installed PrimeRep development build and this feature branch's Metro bundle. An isolated API and disposable copy of the fixture database supplied the test account and `Foundation Fixture 201`; the normal application database was not migrated or modified.
 
-Signed in and navigated through Explore search to the actual exercise-detail route. From that screen, Maestro verified Play demo opens the full-screen viewer, time advances, pause works, the exercise name remains visible, instructions use the exercise's content, closing instructions keeps playback paused, and Close returns to the same exercise detail with the viewer dismissed. The video is still a synthetic technical clip, not an exercise demonstration. The initial search automation needed adjustment because Maestro's generic iOS keyboard dismissal tapped a program card; the detail-to-viewer assertions then passed in full.
+Signed in and navigated through Explore search to the actual exercise-detail route. From that screen, Maestro verified Watch demo opens the full-screen viewer, time advances, pause works, the exercise name remains visible, instructions use the exercise's content, closing instructions keeps playback paused, and Close returns to the same exercise detail with the viewer dismissed. The video is still a synthetic technical clip, not an exercise demonstration. The initial search automation needed adjustment because Maestro's generic iOS keyboard dismissal tapped a program card; the detail-to-viewer assertions then passed in full.
 
 | Actual exercise detail | Viewer opened from detail | Returned to detail |
 | --- | --- | --- |
 | ![Native exercise detail](screenshots/exercise-video-fullscreen/ios-app-exercise-detail.png) | ![Native viewer from exercise detail](screenshots/exercise-video-fullscreen/ios-app-exercise-player.png) | ![Native return to detail](screenshots/exercise-video-fullscreen/ios-app-exercise-returned.png) |
 
+The compact action was also checked in native light and [dark mode](screenshots/exercise-video-fullscreen/ios-app-exercise-dark.png), and the complete detail → video → detail flow was rerun after the layout change. At maximum accessibility text size after a cold launch, the action wraps onto its own row, remains fully reachable by scrolling, and opens/closes the viewer successfully ([capture](screenshots/exercise-video-fullscreen/ios-app-exercise-large-text.png)).
+
 ## Remaining release checks
 
-Before release, run the full seeded catalog-pagination flow and complete the remaining device checks. Physical iPhone and Android playback, VoiceOver/TalkBack, native focus entry/restoration and maximum native text size still need verification. The component preview did not use the application API; the full-app pass used only the disposable fixture API/database.
+Before release, run the full seeded catalog-pagination flow and complete the remaining device checks. Physical iPhone and Android playback, VoiceOver/TalkBack, native focus entry/restoration and all viewer controls at maximum native text size still need verification. The component preview did not use the application API; the full-app pass used only the disposable fixture API/database.
 
 - Verify hardware Back/accessibility escape and large text on small screens.
 - Verify no audible output after dismissal on physical devices.

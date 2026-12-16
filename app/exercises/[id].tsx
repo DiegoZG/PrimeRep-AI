@@ -285,24 +285,11 @@ export default function ExerciseDetailScreen() {
         >
           <TouchableWithoutFeedback accessible={false} onPress={Keyboard.dismiss}>
           <View testID="exercise-detail-content">
-          {/* Exercise media — real footage, else labelled placeholder */}
-          <ExerciseMedia
-            key={exercise.id}
-            presentation="fullscreen"
-            howTo={exercise.howTo}
-            imageUrl={exercise.imageUrl}
-            demoVideoUrl={exercise.demoVideoUrl}
-            media={exercise.media}
-            exerciseName={exercise.name}
-            colors={{ ...colors, placeholder: colors.icon }}
-            height={largeText ? Math.round(220 * fontScale) : 220}
-          />
-
-          {/* Exercise Name & Type */}
           <View style={styles.titleSection}>
             <ThemedText testID="exercise-detail-name" type="title" style={styles.exerciseName}>
               {exercise.name}
             </ThemedText>
+            <View style={styles.titleActions}>
             {exercise.exerciseType && (
               <View
                 style={[
@@ -317,6 +304,17 @@ export default function ExerciseDetailScreen() {
                 </Text>
               </View>
             )}
+            <ExerciseMedia
+              key={exercise.id}
+              presentation="fullscreen"
+              howTo={exercise.howTo}
+              imageUrl={exercise.imageUrl}
+              demoVideoUrl={exercise.demoVideoUrl}
+              media={exercise.media}
+              exerciseName={exercise.name}
+              colors={{ ...colors, placeholder: colors.icon }}
+            />
+            </View>
           </View>
 
           {exercise.isEditable ? (
@@ -584,6 +582,7 @@ const styles = StyleSheet.create({
   titleSection: {
     marginBottom: 24,
   },
+  titleActions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 12 },
   customActions: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 22 },
   customAction: { flexGrow: 1, flexBasis: 140, minHeight: 46, paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderRadius: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   customActionText: { flexShrink: 1, fontSize: 14, fontWeight: "700", fontFamily: Fonts.sans },
@@ -593,7 +592,6 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   typeBadge: {
-    alignSelf: "flex-start",
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,

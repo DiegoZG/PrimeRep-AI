@@ -96,6 +96,10 @@ async function harness(options = {}) {
 test("fullscreen is opt-in, opens one contained player, and resets preferences on reopening", async () => {
   const h = await harness();
   assert.equal(h.players.length, 0);
+  assert.equal(h.tree.root.findAllByType("Pressable").length, 1);
+  assert.equal(h.tree.root.findAllByType("Image").length, 0);
+  assert.equal(host(h.tree, "exercise-demo-status"), undefined);
+  assert.equal(host(h.tree, "exercise-watch-demo").findByType("Text").children.join(""), "Watch demo");
   await h.open();
   assert.equal(h.keyboardDismisses, 1);
   assert.equal(h.players.length, 1);

@@ -275,7 +275,7 @@ test("UI: both themes preserve neutral information, readable labels and semantic
   }
 });
 
-test("UI: large text has controls-only header, natural exercise title and adaptive existing media props", async () => {
+test("UI: large text keeps a natural title and wrapping video action without a fixed media height", async () => {
   for (const [width, fontScale] of [[430, 1], [375, 1], [430, 3.12], [375, 3.12]]) {
     const view = await detail({ width, fontScale });
     assert.equal(Boolean(text(view.tree, "Exercise")), fontScale < 2);
@@ -283,8 +283,10 @@ test("UI: large text has controls-only header, natural exercise title and adapti
     assert.equal(styleOf(host(view.tree, "exercise-detail-name")).lineHeight, undefined);
     assert.equal(host(view.tree, "exercise-detail-name").props.numberOfLines, undefined);
     assert.equal(host(view.tree, "exercise-detail-name").props.maxFontSizeMultiplier, undefined);
-    const media = view.tree.root.findByType("ExerciseMedia").props;
-    assert.equal(media.height, fontScale >= 2 ? Math.round(220 * fontScale) : 220);
+    const mediaNode = view.tree.root.findByType("ExerciseMedia");
+    const media = mediaNode.props;
+    assert.equal(media.height, undefined);
+    assert.equal(styleOf(mediaNode.parent).flexWrap, "wrap");
     assert.equal(media.colors.placeholder, view.colors.icon);
     assert.equal(media.colors.primaryButton, view.colors.primaryButton);
     await unmount(view.tree);
